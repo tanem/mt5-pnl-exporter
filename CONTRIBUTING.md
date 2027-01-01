@@ -6,20 +6,22 @@ Thanks for your interest. This is a small project — issues and PRs are welcome
 
 ```bash
 uv sync                              # install dependencies
-uv run pre-commit install            # enable the gitleaks secret-scan hook
+uv run pre-commit install            # enable the gitleaks and ruff hooks
 ```
 
 ## Running tests and hooks
 
 ```bash
 uv run pytest                        # run the test suite (coverage gate: 100%)
-uv run pre-commit run --all-files    # run the gitleaks hook manually
+uv run pre-commit run --all-files    # run the gitleaks and ruff hooks manually
 uv run ruff check src/ tests/        # lint
 uv run ruff format --check src/ tests/  # check formatting
 uv run mypy src/mt5_pnl_exporter     # type-check
 uv build                             # build sdist + wheel
 uv run twine check --strict dist/*   # validate package metadata and README rendering
 ```
+
+Before opening a PR, follow [`verify-mt5-pnl-exporter`](.claude/skills/verify-mt5-pnl-exporter/SKILL.md). It shows how to look at an export without an MT5 terminal, and what evidence each kind of change needs.
 
 ## Regenerating the schema
 
@@ -70,15 +72,7 @@ Don't hand-bump these versions — let Renovate's PRs flow through.
 
 ## Testing changes before a release
 
-For code or behaviour changes, test the **built artifact** directly on the Windows host — no publish needed, and it exercises the exact bytes a user installs:
-
-```bash
-uv build                                                       # produces dist/*.whl
-uv tool install "./dist/mt5_pnl_exporter-<ver>-py3-none-any.whl[mt5]"
-mt5-pnl-exporter export                                        # runs the installed tool
-```
-
-This is the right loop for code changes — see [Smoke-test a real export](#smoke-test-a-real-export) for the full procedure.
+For code or behaviour changes, test the **built artifact** directly on the Windows host, as described at the end of [Smoke-test a real export](#smoke-test-a-real-export) — no publish needed, and it exercises the exact bytes a user installs.
 
 **TestPyPI is not the place to test code changes.** Two limits make it awkward:
 
