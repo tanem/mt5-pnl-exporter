@@ -286,6 +286,23 @@ def test_read_corrupt_gzip_after_decrypt_raises_value_error(tmp_path):
         read(snap_path, PASSPHRASE)
 
 
+def test_read_refused_work_factor_has_own_message(tmp_path):
+    """age refuses a work factor far above this machine's own; the file may be fine.
+
+    The header is written by hand with a factor of 2**40, which is out of reach
+    of any machine. age refuses it before doing any work, so the test is quick
+    and does not depend on machine speed.
+    """
+    snap_path = tmp_path / "snapshot.json.gz.age"
+    salt, key = "A" * 22, "A" * 43  # unpadded base64 of 16 and 32 zero bytes
+    header = f"age-encryption.org/v1\n-> scrypt {salt} 40\n{key}\n--- {key}\n"
+    snap_path.write_bytes(header.encode() + bytes(32))
+    with pytest.raises(ValueError, match="work factor") as excinfo:
+        read(snap_path, PASSPHRASE)
+    assert "corrupt" not in str(excinfo.value)
+    assert "wrong passphrase" not in str(excinfo.value)
+
+
 # ─── missing passphrase ──────────────────────────────────────────────────────
 
 

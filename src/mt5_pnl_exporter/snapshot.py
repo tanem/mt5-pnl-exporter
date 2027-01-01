@@ -38,6 +38,11 @@ _MISSING_PASSPHRASE_MSG = (
 )
 
 
+# pyrage raises one DecryptError type for everything, so the message is the only
+# way to recognise age refusing a work factor.
+_EXCESSIVE_WORK_PREFIX = "Excessive work parameter"
+
+
 class AccountSnapshot(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
     login: int
@@ -216,6 +221,12 @@ def read(path: Path, passphrase: str | None) -> Snapshot:
         compressed = pyrage.passphrase.decrypt(encrypted, passphrase)
         data = gzip.decompress(compressed)
     except (pyrage.DecryptError, OSError, EOFError, gzip.BadGzipFile) as exc:
+        if str(exc).startswith(_EXCESSIVE_WORK_PREFIX):
+            raise ValueError(
+                f"Snapshot at {path} was not decrypted: its age work factor is too high for "
+                "this machine's current speed. The file and passphrase may both be fine. "
+                "Try again when the machine is less busy, or read it on a faster one."
+            ) from exc
         raise ValueError(
             f"Snapshot at {path} could not be decrypted — wrong passphrase or corrupt file."
         ) from exc
