@@ -60,12 +60,12 @@ mt5-pnl-exporter export                    # runs the installed tool, not the cl
 
 ## Dependency updates
 
-Dependencies are kept current by [Renovate](https://docs.renovatebot.com/) (config: [`renovate.json`](renovate.json)), which manages both GitHub Actions and Python dependencies (`pyproject.toml` / `uv.lock`):
+Dependencies are kept current by [Renovate](https://docs.renovatebot.com/) (config: [`renovate.json`](renovate.json), which extends the shared [renovate-config](https://github.com/tanem/renovate-config)), which manages both GitHub Actions and Python dependencies (`pyproject.toml` / `uv.lock`):
 
 - GitHub Actions are pinned to commit SHAs (not mutable tags) for supply-chain integrity; Renovate keeps the SHA and its version comment current.
-- Digest, minor, and patch updates **auto-merge** once the `tests` workflow passes.
+- Digest, minor, and patch updates **auto-merge** once the release is three days old and the `tests` workflow passes. Security fixes skip the wait.
 - Major updates, and any `MetaTrader5` bump (Windows-only optional extra that CI cannot exercise), open a PR for manual review.
-- `lockFileMaintenance` periodically refreshes `uv.lock` to pick up transitive security patches.
+- `lockFileMaintenance` periodically refreshes `uv.lock` to pick up transitive security patches. Its PRs wait for manual review.
 - Renovate checks direct dependencies against the [OSV](https://osv.dev/) vulnerability database and opens a fix PR when one has a known vulnerability. The Dependency Dashboard issue lists those advisories.
 
 Don't hand-bump these versions — let Renovate's PRs flow through.
