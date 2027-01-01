@@ -17,7 +17,7 @@ uv run mt5-pnl-exporter schema         # regenerate schema/snapshot.schema.json
 uv run twine check --strict dist/*             # validate built artifacts before release
 uv run ruff check src/ tests/
 uv run mypy src/mt5_pnl_exporter
-uv run pre-commit install              # gitleaks secret-scan hook
+uv run pre-commit install              # gitleaks and ruff hooks
 ```
 
 ## Architecture
