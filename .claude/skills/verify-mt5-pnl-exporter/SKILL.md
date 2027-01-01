@@ -5,7 +5,7 @@ description: Checks mt5-pnl-exporter with its existing tests, then runs the comm
 
 # Verify mt5-pnl-exporter
 
-Run `uv sync`, then the commands in CONTRIBUTING.md under "Running tests and hooks". CI runs the same ones. The tests need no MT5 terminal, keychain or Windows. Run them with nothing else heavy running: on a busy machine a decrypt can be refused, and the test fails with "wrong passphrase or corrupt file".
+Run `uv sync`, then the commands in CONTRIBUTING.md under "Running tests and hooks". CI runs the same ones. The tests need no MT5 terminal, keychain or Windows. Run them with nothing else heavy running: on a busy machine a decrypt can be refused, and the test fails with "work factor is too high for this machine's current speed".
 
 Never run `export` with your own config or keychain to check a change. On a Windows host it logs in to a real account.
 

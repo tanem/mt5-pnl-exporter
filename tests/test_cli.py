@@ -402,7 +402,7 @@ def test_export_writes_errors_when_all_fail_no_prior(tmp_path, install_fake):
 
 
 def test_export_regenerates_when_prior_unreadable(tmp_path, install_fake, caplog):
-    """An existing prior that can't be decrypted is treated as absent: warn and regenerate."""
+    """An existing prior that can't be decrypted is ignored: warn and regenerate."""
     cfg_path = tmp_path / "config.yaml"
     snap_path = tmp_path / "snapshot.json.gz.age"
     _write_cfg(cfg_path, str(snap_path), [("Trend EA", 1234567), ("Scalper EA", 7654321)])
@@ -424,31 +424,31 @@ def test_export_regenerates_when_prior_unreadable(tmp_path, install_fake, caplog
     assert "Could not read prior snapshot" in caplog.text
 
 
-def test_export_overwrites_unreadable_prior_when_all_fail(tmp_path, install_fake):
-    """Unreadable prior + all accounts fail: the all-error snapshot replaces the garbage file.
+def test_export_keeps_unreadable_prior_when_all_fail(tmp_path, install_fake, caplog):
+    """Unreadable prior + all accounts fail: the existing file is left untouched.
 
-    An unreadable prior leaves prior_by_login empty, so the keep-previous-snapshot
-    guard (error_count == len(accounts) and prior_by_login) is bypassed and the
-    freshly-built all-error snapshot is written over the undecodable file.
+    The file may be a good snapshot that could not be read this time, so an
+    all-error snapshot must not replace it.
     """
     cfg_path = tmp_path / "config.yaml"
     snap_path = tmp_path / "snapshot.json.gz.age"
     _write_cfg(cfg_path, str(snap_path), [("Bad", 99998)])
     os.chmod(cfg_path, 0o600)
 
-    snap_path.write_bytes(b"not a valid age file")
+    prior_bytes = b"not a valid age file"
+    snap_path.write_bytes(prior_bytes)
 
     fake = _FakeSource(fail_logins={99998})
     install_fake(fake)
 
-    result = runner.invoke(app, ["export", "--config", str(cfg_path)])
+    with caplog.at_level(logging.WARNING, logger="mt5_pnl_exporter.cli"):
+        result = runner.invoke(app, ["export", "--config", str(cfg_path)])
 
     assert result.exit_code == 1
-    # The garbage prior was unreadable, so it was overwritten with a readable all-error snapshot.
-    snap = snapshot.read(snap_path, TEST_PASSPHRASE)
-    assert len(snap.accounts) == 1
-    assert snap.accounts[0].last_error is not None
-    assert snap.accounts[0].last_success_at is None
+    assert snap_path.read_bytes() == prior_bytes
+    assert "Could not read prior snapshot" in caplog.text
+    assert "keeping previous snapshot" in caplog.text
+    assert fake.shutdown_called
 
 
 # ─── export --config errors ──────────────────────────────────────────────────

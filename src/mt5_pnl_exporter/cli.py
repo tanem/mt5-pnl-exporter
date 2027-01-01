@@ -95,8 +95,7 @@ def export(
         pass
     except ValueError as exc:
         log.warning(
-            f"[export] Could not read prior snapshot at {snap_path} ({exc}); "
-            "treating as absent and regenerating."
+            f"[export] Could not read prior snapshot at {snap_path} ({exc}); continuing without it."
         )
 
     accounts_out: list[AccountSnapshot] = []
@@ -159,7 +158,7 @@ def export(
             )
 
     try:
-        if error_count == len(cfg.accounts) and prior_by_login:
+        if error_count == len(cfg.accounts) and snap_path.exists():
             log.error(
                 f"[export] All {error_count} accounts failed; "
                 f"keeping previous snapshot at {snap_path}."
